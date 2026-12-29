@@ -1,0 +1,493 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head><meta name="ms-sp-authoring-source" content="agent"><style data-sp-site-theme>:root{--colorBrandBackground:#0078d4;--colorBrandBackgroundHover:#106ebe;--colorBrandBackground2:#eff6fc;--colorBrandForeground1:#0078d4;--colorNeutralForeground1:#323130;--colorNeutralForeground2:#605e5c;--colorNeutralForegroundOnBrand:#ffffff;--colorNeutralBackground1:#ffffff;--colorNeutralBackground2:#faf9f8;--colorNeutralStroke1:#d2d0ce;--fontFamily:'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhaskar's Growth Tracker - AI Engineer | Calisthenics | Habits</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#1d2433;--muted:#64708a;--accent:#4f46e5;--accent2:#0ea5e9;--ok:#16a34a;--warn:#d97706;--border:#e3e8f2;--chip:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2d;--text:#e7ecf5;--muted:#9aa6bf;--accent:#818cf8;--accent2:#38bdf8;--ok:#4ade80;--warn:#fbbf24;--border:#2a3346;--chip:#232c40}}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+header{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.35rem}header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--border);background:var(--bg);color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1.15rem;margin:0 0 8px}h3{font-size:1rem;margin:14px 0 6px}
+.muted{color:var(--muted);font-size:.88rem}
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daynav button,.btn{border:1px solid var(--border);background:var(--bg);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.daynav input{padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0}.bar>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent2));transition:width .3s}
+ul.tasks{list-style:none;padding:0;margin:0}
+ul.tasks li{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px dashed var(--border)}
+ul.tasks li:last-child{border-bottom:none}
+ul.tasks input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex-shrink:0;cursor:pointer}
+ul.tasks li.done label{text-decoration:line-through;color:var(--muted)}
+ul.tasks label{cursor:pointer}
+.chip{display:inline-block;background:var(--chip);color:var(--accent);padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;margin-right:6px}
+.accept{border-left:4px solid var(--ok);padding:8px 12px;background:var(--chip);border-radius:8px}
+.links a{color:var(--accent);word-break:break-word}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px}
+.cell{aspect-ratio:1;border-radius:6px;font-size:.7rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);cursor:pointer;background:var(--bg);color:var(--muted)}
+.cell.p1{background:#fde68a;color:#78350f}.cell.p2{background:#86efac;color:#14532d}.cell.p3{background:#16a34a;color:#fff}.cell.today{outline:2px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1px solid var(--border);padding:6px;text-align:left;vertical-align:top}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--chip);border-radius:10px;padding:10px}.stat b{font-size:1.3rem;display:block}
+.hidden{display:none}details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+.note{background:#fff7ed;color:#7c2d12;border-radius:8px;padding:10px;font-size:.88rem}
+@media (prefers-color-scheme:dark){.note{background:#3a2a12;color:#fde3c0}}
+input[type=number],input[type=text]{padding:6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);width:110px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Bhaskar's Growth Tracker</h1><p>AI Engineer path (12 weeks) · Calisthenics for a visible core (to mid-March) · Daily habits. <span id="storageStatus" role="status"></span> <span id="syncStatus" role="status" aria-live="polite"></span></p></header>
+<nav id="tabs">
+<button data-tab="dash" class="active">Dashboard</button>
+<button data-tab="study">Study</button>
+<button data-tab="fitness">Fitness</button>
+<button data-tab="habits">Habits</button>
+<button data-tab="settings">Settings</button>
+</nav>
+<main>
+<section id="dash"></section>
+<section id="study" class="hidden"></section>
+<section id="fitness" class="hidden"></section>
+<section id="habits" class="hidden"></section>
+<section id="settings" class="hidden"></section>
+</main>
+<script>
+// ---------------- DATA: STUDY ----------------
+const SRC={
+ py:["Python official tutorial","https://docs.python.org/3/tutorial/"],
+ pyd:["Pydantic docs","https://docs.pydantic.dev/"],
+ pytest:["pytest getting started","https://docs.pytest.org/en/stable/getting-started.html"],
+ lc:["LangChain Python docs","https://python.langchain.com/"],
+ lcg:["LangChain Google Gemini integration","https://python.langchain.com/docs/integrations/chat/google_generative_ai/"],
+ jose:["Udemy - LangChain with Python Bootcamp (Jose Portilla)","https://www.udemy.com/"],
+ pgv:["pgvector (GitHub)","https://github.com/pgvector/pgvector"],
+ lgdocs:["LangGraph docs","https://langchain-ai.github.io/langgraph/"],
+ dlai:["DeepLearning.AI short courses","https://www.deeplearning.ai/short-courses/"],
+ mcp:["Model Context Protocol docs","https://modelcontextprotocol.io/"],
+ fastapi:["FastAPI tutorial","https://fastapi.tiangolo.com/tutorial/"],
+ docker:["Docker get started","https://docs.docker.com/get-started/"],
+ aws:["AWS Free Tier","https://aws.amazon.com/free/"],
+ ecs:["Amazon ECS developer guide","https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"],
+ lambda:["AWS Lambda developer guide","https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"],
+ lc_code:["LeetCode","https://leetcode.com/"],
+ pandas:["pandas getting started","https://pandas.pydata.org/docs/getting_started/index.html"],
+ sqla:["SQLAlchemy tutorial","https://docs.sqlalchemy.org/en/20/tutorial/"],
+ neo4j:["Neo4j Cypher manual","https://neo4j.com/docs/cypher-manual/current/"],
+ owasp:["OWASP Top 10 for LLM Applications","https://owasp.org/www-project-top-10-for-large-language-model-applications/"],
+ langsmith:["LangSmith docs","https://docs.smith.langchain.com/"],
+ git:["Pro Git book","https://git-scm.com/book/en/v2"]
+};
+const WEEKS=[
+{t:"Python foundations I (Copilot OFF)",src:["py","git"],acc:"Pricing calculator CLI reads a CSV, validates rows, calculates margin/discount, writes JSON. Written without AI, pushed to GitHub, and you can explain every line.",days:[
+["Setup + control flow",["Create GitHub repo 'ai-engineer-journey' and a venv","Python tutorial: control flow (if, for, while, range)","Write 10 small exercises in exercises/day1.py","Commit and push"]],
+["Functions",["Learn functions, default args, *args/**kwargs, scope","Write price functions: discount(), margin(), net_price()","Add docstrings to every function","Commit"]],
+["Data structures",["Lists, dicts, sets, tuples, comprehensions","Group sample transactions by customer using a dict","Find the top 3 products by revenue","Commit"]],
+["Files, CSV and JSON",["pathlib, the csv module, the json module","Read a CSV of 50 quotes and compute margins","Write the results to output.json","Commit"]],
+["Errors and logging",["try/except/finally, custom exceptions","logging module: levels and format","Reject invalid rows (negative price, empty SKU) and log them","Commit"]],
+["Modules and packages",["Modules, packages, if __name__ == '__main__'","Refactor the code into a package: pricing/","Create requirements.txt and a README","Commit"]],
+["Review and mini-project",["Finish the pricing calculator CLI (argparse)","Re-read the week's code without AI and explain it aloud","Write 5 notes on what was hard","Weekly fitness check-in (weight, waist, photo)"]]]},
+{t:"Python foundations II",src:["py","pyd","pytest"],acc:"W1 project refactored to OOP + type hints + Pydantic, 10+ pytest tests passing, and a plain-Python script calling the Gemini API using a key from .env.",days:[
+["OOP basics",["Classes, __init__, methods, attributes","Model Product and Transaction classes","Add a __repr__ to each","Commit"]],
+["Inheritance and dataclasses",["Inheritance vs composition; @dataclass","Build a PricingRule base class and 2 subclasses (Discount, Escalation)","Apply the rules to the transactions","Commit"]],
+["Type hints and Pydantic",["Type hints, Optional, list[str]","Pydantic BaseModel and validation errors","Validate the CSV rows with Pydantic","Commit"]],
+["Testing",["pytest: asserts, fixtures, parametrize","Write 10 tests for the pricing functions","Make all tests pass","Commit"]],
+["APIs and env vars",["The requests library, HTTP status codes","Store the API key in .env with python-dotenv (never commit it)","Call the Gemini API from plain Python","Commit"]],
+["Async basics",["async/await, asyncio.gather","Make 3 Gemini calls concurrently and compare timing","Note when async helps","Commit"]],
+["Review",["Refactor the W1 CLI to OOP + Pydantic + tests","Solve 3 LeetCode easy problems (arrays/hash maps)","Update the README","Weekly fitness check-in"]]]},
+{t:"LangChain fundamentals (with Gemini)",src:["jose","lc","lcg"],acc:"A small 'SOP Q&A v0' answers questions from 3 sample documents using retrieval, and returns structured output (Pydantic).",days:[
+["LLM basics + setup",["Learn tokens, context window, temperature","Install langchain and langchain-google-genai","Call ChatGoogleGenerativeAI with .invoke()","Jose course: the matching intro lectures"]],
+["Prompts and chains",["ChatPromptTemplate, system/human messages","LCEL: prompt | llm | parser","Build a chain that explains a pricing rule simply","Commit"]],
+["Structured output",["Output parsers vs .with_structured_output()","Extract {product, price, discount} from free text into Pydantic","Handle parsing failures","Commit"]],
+["Tool calling",["The @tool decorator and bind_tools()","Make a margin-calculator tool that the LLM calls","Inspect tool_calls in the response","Commit"]],
+["Loaders and splitting",["Document loaders (PDF/TXT)","RecursiveCharacterTextSplitter: chunk size and overlap","Write 3 synthetic pricing SOP documents","Commit"]],
+["Embeddings and vector stores",["What embeddings are and what cosine similarity means","Gemini embeddings + an in-memory vector store","Run a similarity search and inspect the results","Commit"]],
+["Review: SOP Q&A v0",["Build the retrieval + answer chain","Try 3 chunk sizes and note the differences","Write a README section","Weekly fitness check-in"]]]},
+{t:"RAG properly + PostgreSQL pgvector",src:["pgv","lc","langsmith"],acc:"RAG v1 on pgvector scores at least 16/20 on your own test set, shows source citations, and says 'I don't know' when the answer isn't in the documents.",days:[
+["pgvector setup",["Install the pgvector extension in PostgreSQL","Create a table with a vector column","Insert and query embeddings with SQL","Commit"]],
+["PGVector in LangChain",["Install the langchain-postgres package","Ingest the SOP documents with metadata (source, section)","Verify the rows in PostgreSQL","Commit"]],
+["Retrieval chain with citations",["Retriever: k, MMR","Return answer + source names","Format the citations clearly","Commit"]],
+["Evaluation set",["Write 20 questions with expected answers","Script: run all 20 and save the results to CSV","Measure the retrieval hit rate","Commit"]],
+["Improve retrieval",["Experiment with chunk size, metadata filters and k","Re-run the eval and compare scores","Record what improved","Commit"]],
+["Grounding and refusals",["A prompt that answers only from the given context","Add 5 questions with no answer in the docs","Check that it refuses correctly","Commit"]],
+["Review: RAG v1",["README: architecture + eval table","Clean up the code","LeetCode: 2 easy problems","Weekly fitness check-in"]]]},
+{t:"Data pipeline + SQL tool (your data edge)",src:["pandas","sqla","owasp"],acc:"One command runs raw CSV → clean → PostgreSQL star schema with quality checks, and a read-only SQL tool answers 10 data questions correctly.",days:[
+["Synthetic dataset",["Generate about 5k quote rows with pandas/numpy (customers, products, regions, win/loss, price, cost)","Save to data/raw/","Commit"]],
+["Pipeline: clean and load",["Clean with pandas (types, nulls, duplicates)","Load into PostgreSQL with SQLAlchemy","Make the load idempotent (rerun-safe)","Commit"]],
+["Data model",["Star schema: fact_quotes, dim_product, dim_customer","SQL views: win rate, average margin by product/region","Test the views","Commit"]],
+["Data quality",["Checks: nulls, ranges, referential integrity","Log failures; fail the pipeline on critical issues","pytest tests for the checks","Commit"]],
+["SQL tool for the LLM",["LangChain SQLDatabase + a query tool","Create a read-only PostgreSQL user","Ask 10 business questions","Commit"]],
+["SQL safety",["Allow-list the tables, LIMIT rows, block DML","Read the OWASP LLM Top 10 (prompt injection)","Try 5 malicious prompts and fix any gaps","Commit"]],
+["Review",["Run the pipeline end-to-end with one command","README diagram of the pipeline","LeetCode: 2 problems","Weekly fitness check-in"]]]},
+{t:"Agents with LangGraph",src:["dlai","lgdocs"],acc:"Pricing Agent v1 (LangGraph) routes between SQL and RAG tools, needs human approval for any action, stops safely, and gets at least 12/15 test questions right.",days:[
+["DLAI: AI Agents in LangGraph (part 1)",["Watch the lessons: build an agent from scratch","Re-type the code yourself and run it","Notes: what state, nodes and edges are"]],
+["DLAI: AI Agents in LangGraph (part 2)",["Lessons: LangGraph components + agentic search","Run the notebooks with Gemini","Notes"]],
+["DLAI: AI Agents in LangGraph (part 3)",["Lessons: persistence, streaming, human-in-the-loop","Run the notebooks","Notes"]],
+["Build Pricing Agent v1",["StateGraph: router → sql_tool / rag_tool → answer","Do calculations in Python tools, not the LLM","Test 5 questions","Commit"]],
+["Memory + approval",["Checkpointer (in-memory, then Postgres)","Add a human-approval interrupt before any 'change' action","Test the approve and reject paths","Commit"]],
+["Robustness",["Retries, max iterations, timeouts","Graceful error messages","Log every tool call","Commit"]],
+["Review",["Run 15 test questions and record the pass rate","Draw the graph (Mermaid) in the README","Weekly fitness check-in"]]]},
+{t:"MCP: tool integration",src:["mcp","dlai"],acc:"The pricing tools run as an MCP server, the LangGraph agent uses them through MCP, and the security notes are written.",days:[
+["MCP concepts",["Read the MCP intro: host, client, server","Tools vs resources vs prompts","Write a one-page summary in your own words"]],
+["DLAI MCP course + first server",["Take a DeepLearning.AI MCP short course (first half)","Build a hello-world MCP server with the Python SDK (FastMCP)","Commit"]],
+["Pricing MCP server",["Expose get_win_rate, get_margin and search_sop as MCP tools","Validate the inputs","Commit"]],
+["Agent ↔ MCP",["Use langchain-mcp-adapters to load the MCP tools into the agent","Re-run the 15 test questions","Commit"]],
+["Testing MCP",["Test the server with MCP Inspector","Handle tool errors and timeouts","Commit"]],
+["Security",["Least privilege, auth, and input validation for tools","Never expose write tools without approval","Document the decisions"]],
+["Review",["Architecture diagram: agent + MCP + DB","Update the README","Weekly fitness check-in"]]]},
+{t:"FastAPI + evaluation",src:["fastapi","langsmith"],acc:"The agent is served at POST /ask with tests, a /health endpoint, and an automated eval report (accuracy, latency, token cost) in the README.",days:[
+["FastAPI basics",["Path operations, request/response models","Run with uvicorn, try /docs","Commit"]],
+["/ask endpoint",["Wrap the agent in an async endpoint","Return the answer + sources + tool calls","Commit"]],
+["Production basics",["Settings from env, structured logging","/health endpoint, proper error codes","Commit"]],
+["API tests",["FastAPI TestClient tests","Mock the LLM for fast tests","Commit"]],
+["Eval harness",["Script that hits the API with the test set","Metrics: accuracy, p50/p95 latency, tokens","Optional: LangSmith tracing"]],
+["LLM-as-judge",["Use a model to grade answers; learn its limits","Compare 2 prompt versions","Record the winner and why"]],
+["Review",["Eval report in the README","Cleanup and refactor","Weekly fitness check-in"]]]},
+{t:"Docker + AWS setup",src:["docker","aws"],acc:"'docker compose up' starts the API + Postgres/pgvector locally, the image is in Amazon ECR, and AWS billing alerts are on.",days:[
+["Docker basics",["Images, containers, layers","Docker get-started guide","Run postgres + pgvector in a container"]],
+["Dockerize the API",["Write a Dockerfile and .dockerignore","Pass env vars and secrets safely","Build and run","Commit"]],
+["Docker Compose",["Compose: API + DB + volume","Seed the database on start","Commit"]],
+["Better images",["Multi-stage builds, slim base, non-root user","Compare image sizes","Commit"]],
+["AWS account safety",["Root MFA, IAM user, billing budget + alerts","Install the AWS CLI and configure it","Read what the Free Tier covers"]],
+["Amazon ECR",["Create a repository","Push your image","Note the commands in your README"]],
+["Review",["Full local run from a fresh clone","Update the README","Weekly fitness check-in"]]]},
+{t:"Deploy on AWS (EC2, ECS, Lambda)",src:["aws","ecs","lambda"],acc:"The agent is reachable at a public URL (EC2 or ECS), logs are visible in CloudWatch, secrets aren't in code, and unused resources are deleted.",days:[
+["EC2",["Launch a small instance, security group, SSH key","Install Docker and run your container","Hit /health from your laptop"]],
+["Database choice",["Option A: Postgres in compose on EC2 (cheapest)","Option B: RDS (note the cost)","Decide and document why"]],
+["ECS concepts",["Cluster, task definition, service, Fargate","Read the ECS developer guide basics","Sketch your deployment"]],
+["Deploy to ECS",["Create a task definition from the ECR image","Run a service; view the logs in CloudWatch","Commit the infrastructure notes"]],
+["Secrets",["Move the API key to Secrets Manager or SSM Parameter Store","Note how HTTPS would be added","Commit"]],
+["Lambda (optional)",["Build a small Lambda: e.g., trigger re-ingestion on an S3 upload","Compare Lambda vs ECS in your notes","Delete unused resources"]],
+["Review",["Record the public demo URL","Check AWS costs","Weekly fitness check-in"]]]},
+{t:"Advanced: memory + knowledge graphs",src:["dlai","neo4j"],acc:"The agent remembers user preferences across sessions, a knowledge-graph prototype is compared with vector RAG, and the eval is re-run with no regression.",days:[
+["DLAI: Long-Term Agentic Memory (part 1)",["Semantic, episodic and procedural memory","Run the notebooks","Notes"]],
+["Add memory to your agent",["Store user preferences (e.g., default region)","Test across 2 sessions","Commit"]],
+["DLAI: Knowledge Graphs for RAG (part 1)",["Graph basics, Cypher queries","Run the notebooks","Notes"]],
+["Product-hierarchy graph",["Model product → family → segment in Neo4j","Answer 3 questions with Cypher","Compare with vector RAG"]],
+["Guardrails and cost",["Prompt-injection test set, input/output checks","Response caching, a cheaper model for routing","Measure the cost change"]],
+["Multi-agent overview",["Supervisor pattern basics","Decide whether you need it (usually not)","Write down your reasoning"]],
+["Review",["Re-run the full eval","Update the README with v2 features","Weekly fitness check-in"]]]},
+{t:"Job readiness",src:["lc_code"],acc:"Polished GitHub repo, a 3-minute demo video, an updated honest resume, 2 mock interviews done, and 10+ applications sent (including internal LTIMindtree GenAI projects).",days:[
+["GitHub polish",["README: problem, architecture, setup, eval results","Pin the repo on your profile","Remove any secrets from git history"]],
+["Demo",["Record a 3-minute demo video","Draft a LinkedIn post about the project"]],
+["Resume",["Title: AI Engineer with a SQL and data background","Write honest bullets: what YOU built and measured","Get one person to review it"]],
+["Concept interview prep",["50 questions on LLMs, RAG, agents, MCP and evals","Answer them aloud, 2 minutes each"]],
+["System design",["Design a RAG assistant for 10k users","Cover caching, scaling, evals, security and cost"]],
+["Coding rounds",["3 LeetCode easy/medium problems","5 SQL interview problems","Time yourself"]],
+["Launch",["Do 1 mock interview","Apply to 10 roles + internal GenAI opportunities","Weekly fitness check-in; celebrate 🎉"]]]}
+];
+const EXTRAS=[
+["Prompt engineering patterns","Few-shot, chain-of-thought style prompting, prompt versioning."],
+["LLM security","OWASP Top 10 for LLM apps, prompt injection, data leakage, tool permissions."],
+["Observability","Tracing (LangSmith or OpenTelemetry), cost and latency dashboards."],
+["CI/CD","GitHub Actions: run tests + eval on every push."],
+["Fine-tuning basics","When to fine-tune vs use RAG; LoRA at a concept level."],
+["ML fundamentals (later)","Regression, classification, train/test split, metrics. Builds on your XGBoost exposure."],
+["Statistics refresh","Distributions, hypothesis testing, A/B tests (your rating was 1)."],
+["DSA steady practice","About 2 LeetCode problems a week: arrays, hash maps, strings, trees."],
+["PySpark + Databricks (after 3 months)","6-8 weeks to add the data engineering depth discussed earlier."],
+["Communication","Explaining AI trade-offs to clients. Your consulting experience is an advantage here."]
+];
+
+// ---------------- DATA: FITNESS ----------------
+const FIT={
+ Push:{A:["Push-ups 4 × 22-25 (stop 2-3 reps before failure)","Diamond push-ups 3 × 12","Pike push-ups 3 × 10","Dips (bars or chairs) 3 × 10"],
+       B:["Decline push-ups 4 × 15","Archer push-ups 3 × 6 per side","Elevated pike push-ups 3 × 10","Dips 4 × 12"],
+       C:["Archer push-ups 4 × 8 per side","Pseudo-planche push-ups 4 × 10","Wall handstand hold 3 × 30 s","Dips 4 × 15"]},
+ Pull:{A:["Pull-ups 5 × max (or 5 × 3 slow negatives)","Inverted rows (table or low bar) 3 × 12","Chin-ups 3 × max","Scapular pulls 3 × 10"],
+       B:["Pull-ups 5 × 6-8","Chin-ups 3 × 8","Feet-elevated rows 3 × 12","Dead hang 3 × 40 s"],
+       C:["Pull-ups 5 × 8-10 (add a backpack if easy)","Archer rows 3 × 8 per side","Chin-ups 4 × 10","Dead hang 3 × 60 s"]},
+ Legs:{A:["Bodyweight squats 4 × 25","Reverse lunges 3 × 12 per leg","Glute bridges 3 × 20","Calf raises 3 × 25"],
+       B:["Bulgarian split squats 4 × 10 per leg","Jump squats 3 × 15","Single-leg glute bridges 3 × 15","Wall sit 3 × 45 s"],
+       C:["Pistol squat to box 4 × 6 per leg","Bulgarian split squats 4 × 12","Jump lunges 3 × 20","Nordic curl negatives 3 × 5"]},
+ Core:{A:["Plank 3 × 45 s","Dead bug 3 × 12","Hollow body hold 3 × 20 s","Lying leg raises 3 × 12","Side plank 2 × 30 s per side"],
+       B:["Hollow body hold 3 × 30 s","Hanging knee raises 3 × 12","Bicycle crunches 3 × 20","Side plank hip dips 3 × 12 per side","Plank 3 × 60 s"],
+       C:["Hanging leg raises 4 × 10","L-sit (floor or parallettes) 4 × 15 s","Hollow rocks 3 × 20","Dragon flag negatives 3 × 5 (or ab wheel 3 × 10)","Stomach vacuum 3 × 20 s"]},
+ Finisher:{A:["Brisk 20-min walk after the workout"],B:["Burpees: 6 rounds of 30 s on / 30 s off"],C:["Burpees + mountain climbers: 8 rounds of 30 s on / 30 s off"]}
+};
+// Monday=0
+const WEEKPLAN=[
+ {n:"Push + Core",parts:["Push","Core"]},
+ {n:"Pull + Core",parts:["Pull","Core"]},
+ {n:"Legs + Core",parts:["Legs","Core"]},
+ {n:"Active recovery",rec:["Brisk walk 45 min","Mobility/stretching 15 min (hips, hamstrings, shoulders)"]},
+ {n:"Push + Core + Finisher",parts:["Push","Core","Finisher"]},
+ {n:"Pull + Legs + Finisher",parts:["Pull","Legs","Finisher"]},
+ {n:"Rest",rec:["Easy 30-min walk","Full-body stretch 10 min","Plan meals for the week"]}
+];
+const FIT_DAILY=["Warm-up 5-8 min (joint circles, jumping jacks, scapular push-ups)","Protein 120-140 g","Calories around 2,000-2,100 kcal (estimate; adjust using weekly trend)","Steps 8,000-10,000","Water 3 L"];
+
+// ---------------- DATA: GYM + HOME WORKOUT LOG ----------------
+// Each exercise: [gym name, sets, reps, home alternative, weight field?]
+const WL={
+ pull:{n:"Pull Day (Back & Biceps)",warm:["Warm-up: Light stretching + 1 light set of pull-downs","Warm-up: Band pull-aparts × 20 + dead hang 30 s"],ex:[
+  ["Warm-up: Single-Arm Cable Pull",3,"10-15","Warm-up: Single-arm band row (band anchored at chest height)"],
+  ["Pull-Ups",3,"10-12","Pull-Ups (add a loaded backpack once 12 reps is easy)"],
+  ["Lat Pulldowns",3,"10-12","Kneeling band lat pulldown (band anchored high), 2-s squeeze at the bottom"],
+  ["Seated Machine Row",3,"10-15","Feet-elevated inverted rows (sturdy table or low bar), 2-s hold at the top"],
+  ["Smith Machine Deadlift (target 50-100 kg)",3,"10-12","Single-leg Romanian deadlift with loaded backpack (per leg), 3-s lowering",true],
+  ["Cable Rope Pullover",3,"15","Band straight-arm pulldown (band anchored high)"],
+  ["EZ Bar Curls - Close & Wide Grip",3,"10-12","Band or backpack curls - close & wide grip, 3-s lowering"],
+  ["Hammer Curls",3,"10-12","Band or backpack hammer curls (neutral grip)"]]},
+ push:{n:"Push Day (Chest, Shoulders, Triceps, Traps)",warm:["Warm-up: Basic stretching","Warm-up: Basic stretching + 2 × 10 scapular push-ups"],ex:[
+  ["Push-Ups",4,"25","Push-Ups"],
+  ["Bench Press / Pec Deck Fly",3,"8-12","Weighted (backpack) deficit push-ups between two chairs, 3-s lowering"],
+  ["Incline Dumbbell Press",3,"10-15","Decline push-ups, feet on a bed or chair (upper chest)"],
+  ["Cable Fly - Low to High",3,"12-15","Band fly low to high (band anchored low)"],
+  ["Dumbbell Shoulder Press",3,"8-12","Feet-elevated pike push-ups"],
+  ["Seated Dumbbell Front Raises",3,"10-12","Band front raises (stand on the band)"],
+  ["Tricep Pushdowns",3,"10-12","Band tricep pushdowns (band anchored high)"],
+  ["Overhead Dumbbell Extension",3,"12-15","Band overhead tricep extension"],
+  ["Dumbbell Shrugs",3,"15-20","Backpack or band shrugs, 2-s hold at the top"]]},
+ legs:{n:"Legs, Abs & Forearms",warm:["Warm-up: Cycling 5 min + leg stretches (2-3 variations × 10)","Warm-up: Jog in place / jumping jacks 5 min + leg stretches (2-3 variations × 10)"],ex:[
+  ["Smith Machine Squats",4,"12-15","Bulgarian split squats with loaded backpack (per leg)",true],
+  ["Leg Extensions",4,"15-20","Sissy squats (hold a door frame) or band leg extensions"],
+  ["Hamstring Curls / Seated Leg Curls",3,"10-12","Sliding leg curls (towel on a smooth floor) or Nordic curl negatives"],
+  ["Calf Raises",3,"12-15","Single-leg calf raises on a step (per leg), 2-s pause at the bottom"],
+  ["Cable Crunches",4,"15-25","Kneeling band crunches (band anchored high)"],
+  ["Weighted Decline Bench Crunches",4,"10-15","Weighted (backpack) crunches with feet on a bed, or V-ups"],
+  ["Hanging Leg Raises",3,"10-15","Hanging leg raises (pull-up bar)"],
+  ["Dumbbell Twists",3,"20","Russian twists holding the backpack"],
+  ["Reverse Cable Rod Curl",3,"25","Band reverse curls (overhand grip)"]]}
+};
+const WL_WEEK=["pull","push","legs","pull","push","legs",null]; // Mon..Sun
+const MODES={gym:"Gym",home:"Home (no gym)",cali:"Calisthenics plan"};
+const modeFor=date=>(S.dayMode||{})[date]||S.fitMode||"gym";
+const ckey=(kind,date)=>kind==="fitness"&&modeFor(date)!=="cali"?"fitness-"+modeFor(date)+"|"+date:kind+"|"+date;
+
+// ---------------- DATA: HABITS ----------------
+const HABITS=["Wake up by 6:30 AM","Sleep 7-8 hours (in bed by 11 PM)","2 hours of study done","Coded without Copilot first","No social media until study is done","No sugary drinks or junk food","10 min sunlight / outdoors","10 min reading (non-technical)","Journal: 3 lines (what I learned, what went well, what to fix)","Screens off 30 min before bed"];
+
+// ---------------- STATE ----------------
+const KEY="bhaskarTracker_v1";
+const defaultState=()=>({start:"2026-12-28",fitEnd:"2027-03-14",checks:{},measures:{},customHabits:[],fitMode:"gym",dayMode:{},logs:{}});
+let trackerStorage=null;
+let rawState=null;
+try {
+  // Accessing the property itself can throw in a sandboxed preview.
+  const storage=window.localStorage;
+  rawState=storage.getItem(KEY);
+  trackerStorage=storage;
+} catch (_) { /* Keep this view usable without persistent storage. */ }
+let S=defaultState();
+try {
+  const saved=JSON.parse(rawState);
+  if(saved && typeof saved==="object" && !Array.isArray(saved)) S=Object.assign(defaultState(),saved);
+} catch (_) { /* Ignore unreadable state in browser storage. */ }
+const storageMessage=()=>trackerStorage
+  ? "Progress is stored in this browser only."
+  : "Browser storage is unavailable. Changes last only until you reload or close this view.";
+const updateStorageStatus=()=>{document.getElementById("storageStatus").textContent=storageMessage();};
+const save=()=>{
+  if(VIEW) return;
+  S.updatedAt=new Date().toISOString();
+  scheduleSync();
+  if(!trackerStorage) return;
+  try { trackerStorage.setItem(KEY,JSON.stringify(S)); }
+  catch (_) { trackerStorage=null; updateStorageStatus(); }
+};
+updateStorageStatus();
+
+// ---------------- PUBLIC SHARING (GitHub Pages) ----------------
+const GHKEY="bhaskarTracker_github";
+let GH={owner:"",repo:"",branch:"main",token:"",shareMeasures:false};
+try{const g=trackerStorage?JSON.parse(trackerStorage.getItem(GHKEY)):null;if(g&&typeof g==="object")GH=Object.assign(GH,g)}catch(_){}
+(function(){const h=location.hostname;if(h.endsWith(".github.io")){if(!GH.owner)GH.owner=h.split(".")[0];if(!GH.repo){const p=location.pathname.split("/").filter(Boolean)[0];GH.repo=p&&!p.includes(".")?p:h}}})();
+const saveGH=()=>{if(trackerStorage)try{trackerStorage.setItem(GHKEY,JSON.stringify(GH))}catch(_){}};
+const isOwner=()=>!!GH.token;
+const VIEW=location.protocol.startsWith("http")&&!isOwner();
+if(VIEW)S=defaultState();
+let syncTimer=null,ghSha=null;
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const apiUrl=()=>`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/progress.json`;
+const ghHeaders=()=>({Authorization:"Bearer "+GH.token,Accept:"application/vnd.github+json"});
+function publicData(){const o=JSON.parse(JSON.stringify(S));if(!GH.shareMeasures)o.measures={};o.publishedAt=new Date().toISOString();return o}
+async function ghGet(){const r=await fetch(apiUrl()+"?ref="+encodeURIComponent(GH.branch)+"&t="+Date.now(),{headers:ghHeaders(),cache:"no-store"});
+ if(r.status===404){ghSha=null;return null}if(!r.ok)throw new Error("GitHub error "+r.status);const j=await r.json();ghSha=j.sha;return JSON.parse(b64d(j.content))}
+async function ghPut(retry){if(ghSha===null){try{await ghGet()}catch(_){}}
+ const body={message:"Progress update "+new Date().toISOString(),content:b64e(JSON.stringify(publicData(),null,1)),branch:GH.branch};if(ghSha)body.sha=ghSha;
+ const r=await fetch(apiUrl(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders()),body:JSON.stringify(body)});
+ if((r.status===409||r.status===422)&&!retry){ghSha=null;await ghGet().catch(()=>{});return ghPut(true)}
+ if(!r.ok)throw new Error("GitHub error "+r.status);const j=await r.json();ghSha=j.content.sha}
+function setSync(m){const el=document.getElementById("syncStatus");if(el)el.textContent=m;const s2=document.getElementById("syncStatus2");if(s2)s2.textContent=m}
+function scheduleSync(){if(!isOwner()||!GH.owner||!GH.repo)return;clearTimeout(syncTimer);setSync("Changes pending, publishing in a few seconds…");
+ syncTimer=setTimeout(publishNow,4000)}
+async function publishNow(){setSync("Publishing…");try{await ghPut();setSync("Published at "+new Date().toLocaleTimeString()+". The public page updates within 1-2 minutes.")}catch(x){setSync("Publish failed ("+x.message+"). Check owner, repo, branch and token in Settings.")}}
+async function loadPublic(){try{const r=await fetch("progress.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const o=await r.json();S=Object.assign(defaultState(),o);
+ setSync("Live view (read-only). Last update: "+(o.publishedAt?new Date(o.publishedAt).toLocaleString():"unknown")+". Refreshes every minute.");renderAll()}catch(_){setSync("Live view (read-only). No progress published yet.")}}
+async function pullFromGitHub(){setSync("Pulling from GitHub…");try{const o=await ghGet();if(!o){setSync("Nothing published on GitHub yet.");return}
+ const keep=S.measures;S=Object.assign(defaultState(),o);if(!Object.keys(S.measures||{}).length)S.measures=keep;
+ if(trackerStorage)try{trackerStorage.setItem(KEY,JSON.stringify(S))}catch(_){}renderAll();setSync("Pulled the latest progress from GitHub.")}catch(x){setSync("Pull failed ("+x.message+").")}}
+function lockView(){document.querySelectorAll('main input:not([data-pick]):not(#ghToken),[data-mode],[data-defmode],#mSave,[data-mdel],#addHabit,[data-hdel]').forEach(e=>e.disabled=true)}
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/86400000);
+const fmt=s=>parse(s).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cur={study:iso(new Date()),fitness:iso(new Date()),habits:iso(new Date())};
+
+function studyFor(date){const i=diff(date,S.start);if(i<0||i>=84)return null;const w=Math.floor(i/7),d=i%7;const W=WEEKS[w];return {i,w,d,W,day:W.days[d]}}
+function studyTasks(date){const s=studyFor(date);return s?s.day[1]:[]}
+function phaseOf(date){const i=diff(date,S.start);if(i<21)return "A";if(i<49)return "B";return "C"}
+function fitFor(date){const i=diff(date,S.start);if(i<0||date>S.fitEnd)return null;const wd=(parse(date).getDay()+6)%7;const mode=modeFor(date);
+ if(mode!=="cali"){const type=WL_WEEK[wd];const home=mode==="home";
+  if(!type)return {mode,type:null,plan:{n:"Rest"},tasks:WEEKPLAN[6].rec.concat(FIT_DAILY.slice(1)),i,ex:0};
+  const D=WL[type];const ex=D.ex.map(e=>(home?e[3]:e[0])+" ("+e[1]+" × "+e[2]+")");
+  return {mode,type,plan:{n:D.n},warm:D.warm[home?1:0],tasks:[D.warm[home?1:0]].concat(ex,FIT_DAILY.slice(1)),i,ex:D.ex.length}}
+ const plan=WEEKPLAN[wd];const ph=phaseOf(date);let tasks=[];
+ if(plan.rec)tasks=plan.rec.slice();else{tasks.push(FIT_DAILY[0]);plan.parts.forEach(p=>FIT[p][ph].forEach(x=>tasks.push(p+": "+x)))}
+ tasks=tasks.concat(FIT_DAILY.slice(1));return {mode,plan,ph,tasks,i}}
+function habitTasks(){return HABITS.concat(S.customHabits)}
+function tasksFor(kind,date){if(kind==="study")return studyTasks(date);if(kind==="fitness"){const f=fitFor(date);return f?f.tasks:[]}return habitTasks()}
+const ck=(kind,date,i)=>!!(S.checks[ckey(kind,date)]||{})[i];
+function pct(kind,date){const t=tasksFor(kind,date);if(!t.length)return null;const c=S.checks[ckey(kind,date)]||{};let n=0;t.forEach((_,i)=>{if(c[i])n++});return n/t.length}
+function streak(kind){let d=iso(new Date()),n=0;if((pct(kind,d)||0)<1)d=addDays(d,-1);while(true){const p=pct(kind,d);if(p===null||p<1)break;n++;d=addDays(d,-1)}return n}
+
+function checklist(kind,date){const t=tasksFor(kind,date);const c=S.checks[ckey(kind,date)]||{};
+ return `<ul class="tasks">${t.map((x,i)=>`<li class="${c[i]?"done":""}"><input type="checkbox" id="${kind}-${i}" data-kind="${kind}" data-date="${date}" data-i="${i}" ${c[i]?"checked":""}><label for="${kind}-${i}">${esc(x)}</label></li>`).join("")}</ul>`}
+function progress(kind,date){const p=pct(kind,date);if(p===null)return "";return `<div class="bar" role="progressbar" aria-valuenow="${Math.round(p*100)}"><div style="width:${p*100}%"></div></div><div class="muted">${Math.round(p*100)}% complete</div>`}
+function daynav(kind){return `<div class="daynav"><button type="button" data-nav="${kind}" data-step="-1">◀ Prev</button><input type="date" data-pick="${kind}" value="${cur[kind]}"><button type="button" data-nav="${kind}" data-step="1">Next ▶</button><button type="button" data-nav="${kind}" data-step="0">Today</button></div>`}
+function heat(kind,from,days){let h="";for(let k=0;k<days;k++){const d=addDays(from,k);const p=pct(kind,d);const cls=p===null?"":p>=1?"p3":p>=.5?"p2":p>0?"p1":"";h+=`<div class="cell ${cls} ${d===iso(new Date())?"today":""}" title="${fmt(d)}" data-jump="${kind}" data-date="${d}">${parse(d).getDate()}</div>`}return `<div class="grid">${h}</div>`}
+
+// ---------------- WORKOUT LOG ----------------
+const lkey=(mode,date)=>mode+"|"+date;
+function lastLog(mode,date,type,idx){for(let k=1;k<=21;k++){const d=addDays(date,-k);if(WL_WEEK[(parse(d).getDay()+6)%7]!==type)continue;const L=((S.logs||{})[lkey(mode,d)]||{})[idx];if(L&&(L.r.some(x=>x!==""&&x!=null)||L.w))return {d,L}}return null}
+function workoutList(date,f){const c=S.checks[ckey("fitness",date)]||{};const D=WL[f.type];const home=f.mode==="home";const log=(S.logs||{})[lkey(f.mode,date)]||{};
+ const row=(i,label,inner)=>`<li class="${c[i]?"done":""}"><input type="checkbox" id="fitness-${i}" data-kind="fitness" data-date="${date}" data-i="${i}" ${c[i]?"checked":""}><div style="flex:1"><label for="fitness-${i}">${label}</label>${inner||""}</div></li>`;
+ let h=`<ul class="tasks">`+row(0,esc(f.warm));
+ D.ex.forEach((e,x)=>{const i=x+1;const L=log[x]||{r:[],w:""};const prev=lastLog(f.mode,date,f.type,x);const nm=home?e[3]:e[0];
+  let inp=`<div class="daynav" style="margin-top:6px">`;for(let s=0;s<e[1];s++)inp+=`<input type="number" min="0" max="999" placeholder="Set ${s+1}" aria-label="${esc(nm)} set ${s+1} reps" data-log="${x}" data-set="${s}" data-date="${date}" value="${esc(L.r[s]??"")}" style="width:78px">`;
+  if(e[4])inp+=`<input type="number" min="0" step="0.5" placeholder="${home?"Backpack kg":"Weight kg"}" aria-label="${esc(nm)} weight" data-log="${x}" data-set="w" data-date="${date}" value="${esc(L.w||"")}" style="width:110px">`;
+  inp+=`</div>`;
+  if(prev)inp+=`<div class="muted">Last time (${fmt(prev.d)}): ${prev.L.r.map(v=>v===""||v==null?"–":esc(v)).join(" / ")}${prev.L.w?" · "+esc(prev.L.w)+" kg":""}</div>`;
+  if(home)inp+=`<div class="muted">Replaces: ${esc(e[0])}</div>`;
+  h+=row(i,`<b>${esc(nm)}</b> <span class="muted">${e[1]} sets × ${e[2]} reps</span>`,inp)});
+ f.tasks.slice(f.ex+1).forEach((t,k)=>{h+=row(f.ex+1+k,esc(t))});
+ return h+`</ul>`}
+function modeBar(date){const m=modeFor(date);return `<div class="daynav" role="group" aria-label="Workout mode">${Object.keys(MODES).map(k=>`<button type="button" class="btn ${k===m?"primary":""}" data-mode="${k}" aria-pressed="${k===m}">${MODES[k]}</button>`).join("")}</div><p class="muted">This choice applies to this day only. Default for new days: <b>${MODES[S.fitMode||"gym"]}</b> <button type="button" class="btn" data-defmode="${m}">Make "${MODES[m]}" the default</button></p>`}
+
+// ---------------- RENDER ----------------
+function rDash(){const t=iso(new Date());let totS=0,doneS=0;for(let i=0;i<84;i++){const d=addDays(S.start,i);const tk=studyTasks(d);totS+=tk.length;const c=S.checks["study|"+d]||{};tk.forEach((_,j)=>{if(c[j])doneS++})}
+ const s=studyFor(t);const daysLeft=diff(S.fitEnd,t);
+ document.getElementById("dash").innerHTML=`
+ <div class="card"><h2>Today · ${fmt(t)}</h2>
+ <div class="stats">
+ <div class="stat"><span class="muted">Study today</span><b>${pct("study",t)===null?"—":Math.round(pct("study",t)*100)+"%"}</b></div>
+ <div class="stat"><span class="muted">Fitness today</span><b>${pct("fitness",t)===null?"—":Math.round(pct("fitness",t)*100)+"%"}</b></div>
+ <div class="stat"><span class="muted">Habits today</span><b>${Math.round(pct("habits",t)*100)}%</b></div>
+ <div class="stat"><span class="muted">Study plan overall</span><b>${totS?Math.round(doneS/totS*100):0}%</b></div>
+ <div class="stat"><span class="muted">Streaks (study / fit / habits)</span><b>${streak("study")} / ${streak("fitness")} / ${streak("habits")}</b></div>
+ <div class="stat"><span class="muted">Days to fitness goal</span><b>${daysLeft>=0?daysLeft:"Done"}</b></div>
+ </div>
+ ${s?`<p><span class="chip">Week ${s.w+1} · Day ${s.i+1}/84</span>${esc(s.W.t)} → <b>${esc(s.day[0])}</b></p>`:`<p class="muted">The study plan starts ${fmt(S.start)}.</p>`}
+ </div>
+ <div class="card"><h3>Study: last 84 days of the plan</h3>${heat("study",S.start,84)}<p class="muted">Click a day to open it. Yellow = started, light green = half done, green = all done.</p></div>
+ <div class="card"><h3>Habits: last 28 days</h3>${heat("habits",addDays(t,-27),28)}</div>`}
+
+function rStudy(){const d=cur.study;const s=studyFor(d);let h=`<div class="card">${daynav("study")}</div>`;
+ if(!s){h+=`<div class="card"><p>No study task on ${fmt(d)}. The plan runs ${fmt(S.start)} to ${fmt(addDays(S.start,83))}.</p></div>`}
+ else{h+=`<div class="card"><span class="chip">Week ${s.w+1}</span><span class="chip">Day ${s.i+1} of 84</span><span class="chip">About 2 hours</span>
+ <h2>${esc(s.day[0])}</h2><p class="muted">${esc(s.W.t)} · ${fmt(d)}</p>${progress("study",d)}${checklist("study",d)}
+ <h3>Week ${s.w+1} acceptance criteria</h3><div class="accept">${esc(s.W.acc)}</div>
+ <h3>Sources</h3><ul class="links">${s.W.src.map(k=>`<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join("")}</ul></div>`}
+ h+=`<div class="card"><h2>Full 12-week plan</h2><p class="muted">Rule: write it yourself first, then ask Copilot to review. Sundays are review and buffer days.</p>
+ ${WEEKS.map((W,w)=>{let tot=0,dn=0;W.days.forEach((_,k)=>{const dd=addDays(S.start,w*7+k);const t=W.days[k][1];tot+=t.length;const c=S.checks["study|"+dd]||{};t.forEach((_,j)=>{if(c[j])dn++})});
+ return `<details><summary>Week ${w+1}: ${esc(W.t)} — ${Math.round(dn/tot*100)}%</summary><div class="accept" style="margin:6px 0">✅ ${esc(W.acc)}</div><table><tr><th>Date</th><th>Topic</th><th>Tasks</th></tr>${W.days.map((dy,k)=>{const dd=addDays(S.start,w*7+k);return `<tr><td><a href="#" data-jump="study" data-date="${dd}">${fmt(dd)}</a></td><td>${esc(dy[0])}</td><td>${dy[1].map(esc).join("<br>")}</td></tr>`}).join("")}</table></details>`}).join("")}</div>
+ <div class="card"><h2>Extra topics (after or alongside, if time allows)</h2><table>${EXTRAS.map(e=>`<tr><td><b>${esc(e[0])}</b></td><td>${esc(e[1])}</td></tr>`).join("")}</table></div>
+ <div class="card"><h2>All sources</h2><ul class="links">${Object.values(SRC).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("")}</ul></div>`;
+ document.getElementById("study").innerHTML=h}
+
+function rFit(){const d=cur.fitness;const f=fitFor(d);const phaseName={A:"Phase A · Foundation (weeks 1-3)",B:"Phase B · Build (weeks 4-7)",C:"Phase C · Peak (weeks 8-11)"};
+ let h=`<div class="card">${daynav("fitness")}</div>`;
+ if(!f)h+=`<div class="card"><p>No workout on ${fmt(d)}. The plan runs ${fmt(S.start)} to ${fmt(S.fitEnd)}.</p></div>`;
+ else if(f.mode==="cali") h+=`<div class="card">${modeBar(d)}<span class="chip">${phaseName[f.ph]}</span><span class="chip">Day ${f.i+1}</span><h2>${esc(f.plan.n)}</h2><p class="muted">${fmt(d)}</p>${progress("fitness",d)}${checklist("fitness",d)}</div>`;
+ else h+=`<div class="card">${modeBar(d)}<span class="chip">${MODES[f.mode]}</span><span class="chip">Day ${f.i+1}</span><h2>${esc(f.plan.n)}</h2><p class="muted">${fmt(d)}${f.type?" · Log the reps for each set, then tick the exercise.":""}</p>${progress("fitness",d)}${f.type?workoutList(d,f):checklist("fitness",d)}</div>`;
+ const wk=Object.keys(S.measures).sort();
+ h+=`<div class="card"><h2>Weekly check-in (Sunday)</h2><p class="muted">Weigh yourself in the morning, measure your waist at the navel, and take a photo in the same light.</p>
+ <div class="daynav"><input type="date" id="mDate" value="${iso(new Date())}"><input type="number" id="mW" placeholder="Weight kg" step="0.1"><input type="number" id="mWaist" placeholder="Waist cm" step="0.1"><button type="button" class="btn primary" id="mSave">Save</button></div>
+ <table style="margin-top:8px"><tr><th>Date</th><th>Weight (kg)</th><th>Waist (cm)</th><th></th></tr>${wk.map(k=>`<tr><td>${fmt(k)}</td><td>${esc(S.measures[k].w||"—")}</td><td>${esc(S.measures[k].waist||"—")}</td><td><button type="button" class="btn" data-mdel="${k}">Delete</button></td></tr>`).join("")||"<tr><td colspan=4 class='muted'>No entries yet. Starting weight: 69 kg.</td></tr>"}</table></div>
+ <div class="card"><h2>Goal: visible abs by mid-March</h2>
+ <div class="note">Abs become visible mostly through lower body fat, so food matters more than extra crunches. At 69 kg and 170 cm, aim to lose about 0.25-0.5 kg a week. In 11 weeks that's roughly 3-5 kg. Whether that's enough depends on your current body fat. If your waist and photos stop changing for 2 weeks, cut about 150 kcal. Don't go below about 1,800 kcal. If you have any medical condition or pain, check with a doctor first.</div>
+ <h3>Weekly schedule</h3><table><tr><th>Day</th><th>Gym / Home</th><th>Calisthenics plan</th></tr>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((n,i)=>`<tr><td>${n}</td><td>${WL_WEEK[i]?esc(WL[WL_WEEK[i]].n):"Rest"}</td><td>${esc(WEEKPLAN[i].n)}</td></tr>`).join("")}</table>
+ <h3>Gym → home swaps</h3><p class="muted">Home equipment: a pull-up bar, a set of resistance bands (light to heavy) and a backpack loaded with books or water bottles (10-20 kg). To match gym intensity, take every set to 1-2 reps short of failure. When you go past the top of the rep range, add backpack weight, use a heavier band, or slow the lowering to 3 seconds.</p>
+ ${Object.values(WL).map(D=>`<details><summary>${esc(D.n)}</summary><table><tr><th>Gym</th><th>Home alternative</th><th>Sets × reps</th></tr><tr><td>${esc(D.warm[0])}</td><td>${esc(D.warm[1])}</td><td>—</td></tr>${D.ex.map(e=>`<tr><td>${esc(e[0])}</td><td>${esc(e[3])}</td><td>${e[1]} × ${e[2]}</td></tr>`).join("")}</table></details>`).join("")}
+ <h3>Nutrition basics</h3><ul><li>Calories: about 2,000-2,100 kcal/day (estimated maintenance is about 2,450; adjust using your weekly trend)</li><li>Protein: 120-140 g/day (eggs, chicken, fish, paneer, dal, curd, whey if you use it)</li><li>Mostly whole foods; limit sugar, fried snacks and late-night eating</li><li>Sleep 7-8 hours. Poor sleep makes fat loss harder.</li></ul>
+ <h3>Progression rules</h3><ul><li>If all sets feel easy for 2 sessions, add 2 reps or move to the harder variation</li><li>Good form first; stop 1-2 reps before form breaks</li><li>No pull-up bar? Do rows under a sturdy table and towel rows on a door</li><li>Sharp pain = stop that exercise</li></ul></div>`;
+ document.getElementById("fitness").innerHTML=h}
+
+function rHab(){const d=cur.habits;let h=`<div class="card">${daynav("habits")}</div>
+ <div class="card"><h2>Daily habits · ${fmt(d)}</h2>${progress("habits",d)}${checklist("habits",d)}
+ <div class="daynav" style="margin-top:10px"><label for="newHabit" class="muted">Add your own habit:</label><input type="text" id="newHabit" style="width:220px" maxlength="80"><button type="button" class="btn primary" id="addHabit">Add</button></div>
+ ${S.customHabits.length?`<p class="muted">Your habits: ${S.customHabits.map((x,i)=>`${esc(x)} <button type="button" class="btn" data-hdel="${i}">✕</button>`).join(" ")}</p>`:""}</div>
+ <div class="card"><h3>Last 28 days</h3>${heat("habits",addDays(iso(new Date()),-27),28)}</div>`;
+ document.getElementById("habits").innerHTML=h}
+
+function ghSection(){return `<div class="card"><h2>Share live progress (GitHub Pages)</h2>
+ <p class="muted">Every change you make is published to <b>progress.json</b> in your GitHub repo. Visitors to your GitHub Pages link see it read-only.</p>
+ <p><label>GitHub username: <input type="text" id="ghOwner" value="${esc(GH.owner)}" style="width:180px"></label></p>
+ <p><label>Repository name: <input type="text" id="ghRepo" value="${esc(GH.repo)}" style="width:180px"></label></p>
+ <p><label>Branch: <input type="text" id="ghBranch" value="${esc(GH.branch)}" style="width:120px"></label></p>
+ <p><label>Access token: <input type="password" id="ghToken" placeholder="${GH.token?"Saved (leave blank to keep)":"github_pat_…"}" style="width:260px" autocomplete="off"></label></p>
+ <p><label><input type="checkbox" id="ghMeasures" ${GH.shareMeasures?"checked":""}> Also publish weight and waist measurements</label></p>
+ <p><button type="button" class="btn primary" id="ghSave">Save and publish now</button> <button type="button" class="btn" id="ghPull">Pull from GitHub</button> ${GH.token?'<button type="button" class="btn" id="ghOut">Remove token from this browser</button>':""}</p>
+ <p class="muted">The token is stored only in this browser and is never published.</p><p id="syncStatus2" class="muted" aria-live="polite"></p></div>`}
+function rSet(){if(VIEW){document.getElementById("settings").innerHTML=`<div class="card"><h2>Live progress view</h2><p>You're viewing Bhaskar's progress in read-only mode. It refreshes every minute.</p></div>
+ <div class="card"><h3>Owner sign-in</h3><p class="muted">For Bhaskar only: paste your GitHub token to edit from this device.</p><p><input type="password" id="ghToken" style="width:260px" autocomplete="off" aria-label="GitHub token"> <button type="button" class="btn primary" id="ghLogin">Sign in</button></p></div>`;return}
+ document.getElementById("settings").innerHTML=`<div class="card"><h2>Settings</h2>
+ <p><label>Study plan start date: <input type="date" id="sStart" value="${S.start}"></label></p>
+ <p><label>Fitness goal date: <input type="date" id="sEnd" value="${S.fitEnd}"></label></p>
+ <p><button type="button" class="btn primary" id="sSave">Save dates</button></p>
+ <h3>Backup</h3><p class="muted">${storageMessage()} Export a backup to keep a copy of your progress.</p>
+ <p><button type="button" class="btn" id="exp">Export backup (.json)</button> <label class="btn">Import backup <input type="file" id="imp" accept=".json" hidden></label></p>
+ <h3>Reset</h3><p><button type="button" class="btn" id="reset">Clear all progress</button></p><p id="setMsg" class="muted" aria-live="polite"></p></div>`+ghSection()}
+
+function renderAll(){rDash();rStudy();rFit();rHab();rSet();if(VIEW)lockView()}
+
+// ---------------- EVENTS ----------------
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;showTab(b.dataset.tab)});
+function showTab(t){document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==t));window.scrollTo(0,0)}
+document.addEventListener("change",e=>{const el=e.target;
+ if(VIEW&&!el.matches("[data-pick]"))return;
+ if(el.dataset&&el.dataset.log!==undefined){const d=el.dataset.date,k=lkey(modeFor(d),d);S.logs=S.logs||{};S.logs[k]=S.logs[k]||{};const L=S.logs[k][el.dataset.log]=S.logs[k][el.dataset.log]||{r:[],w:""};
+  const v=el.value===""?"":String(Math.max(0,Math.min(9999,parseFloat(el.value)||0)));if(el.dataset.set==="w")L.w=v;else L.r[+el.dataset.set]=v;save();return}
+ if(el.matches("input[type=checkbox][data-kind]")){const k=ckey(el.dataset.kind,el.dataset.date);S.checks[k]=S.checks[k]||{};S.checks[k][el.dataset.i]=el.checked;save();renderAll();const again=document.getElementById(el.id);if(again)again.focus()}
+ if(el.matches("input[data-pick]")&&el.value){cur[el.dataset.pick]=el.value;renderAll()}
+ if(el.id==="imp"&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.checks)throw 0;S=Object.assign(defaultState(),o);save();renderAll();showTab("settings");document.getElementById("setMsg").textContent="Backup imported."}catch(x){document.getElementById("setMsg").textContent="That file isn't a valid backup."}};r.readAsText(el.files[0])}
+});
+document.addEventListener("click",e=>{const el=e.target;
+ if(VIEW&&!(el.closest("[data-nav]")||el.closest("[data-jump]")||el.id==="ghLogin"))return;
+ if(el.id==="ghLogin"){const t=document.getElementById("ghToken").value.trim();if(t){GH.token=t;saveGH();location.reload()}return}
+ if(el.id==="ghSave"){GH.owner=document.getElementById("ghOwner").value.trim();GH.repo=document.getElementById("ghRepo").value.trim();GH.branch=document.getElementById("ghBranch").value.trim()||"main";
+  const t=document.getElementById("ghToken").value.trim();if(t)GH.token=t;GH.shareMeasures=document.getElementById("ghMeasures").checked;saveGH();ghSha=null;
+  if(!GH.owner||!GH.repo||!GH.token){setSync("Enter username, repository and token first.");return}publishNow();return}
+ if(el.id==="ghPull"){if(GH.token)pullFromGitHub();else setSync("Add your token first.");return}
+ if(el.id==="ghOut"){GH.token="";saveGH();renderAll();setSync("Token removed from this browser.");return}
+ if(el.dataset&&el.dataset.mode){S.dayMode=S.dayMode||{};S.dayMode[cur.fitness]=el.dataset.mode;save();renderAll();return}
+ if(el.dataset&&el.dataset.defmode){S.fitMode=el.dataset.defmode;save();renderAll();return}
+ const nav=el.closest("[data-nav]");if(nav){const k=nav.dataset.nav,st=+nav.dataset.step;cur[k]=st===0?iso(new Date()):addDays(cur[k],st);renderAll();return}
+ const j=el.closest("[data-jump]");if(j){e.preventDefault();cur[j.dataset.jump]=j.dataset.date;renderAll();showTab(j.dataset.jump);return}
+ if(el.id==="mSave"){const d=document.getElementById("mDate").value;const w=parseFloat(document.getElementById("mW").value),wa=parseFloat(document.getElementById("mWaist").value);
+  if(!d||(isNaN(w)&&isNaN(wa)))return;const ok=v=>!isNaN(v)&&v>0&&v<400?v:"";S.measures[d]={w:ok(w),waist:ok(wa)};save();renderAll();return}
+ if(el.dataset.mdel){delete S.measures[el.dataset.mdel];save();renderAll();return}
+ if(el.id==="addHabit"){const v=document.getElementById("newHabit").value.trim();if(v){S.customHabits.push(v);save();renderAll()}return}
+ if(el.dataset.hdel!==undefined){S.customHabits.splice(+el.dataset.hdel,1);save();renderAll();return}
+ if(el.id==="sSave"){const a=document.getElementById("sStart").value,b=document.getElementById("sEnd").value;if(a&&b&&b>a){S.start=a;S.fitEnd=b;save();renderAll();document.getElementById("setMsg").textContent=trackerStorage?"Dates saved.":"Dates updated for this view."}else document.getElementById("setMsg").textContent="The goal date must be after the start date.";return}
+ if(el.id==="exp"){const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="growth-tracker-backup-"+iso(new Date())+".json";a.click();URL.revokeObjectURL(a.href);return}
+ if(el.id==="reset"){if(confirm("Clear ALL progress? This can't be undone.")){S.checks={};S.measures={};S.logs={};S.dayMode={};save();renderAll()}return}
+});
+renderAll();
+if(VIEW){loadPublic();setInterval(loadPublic,60000)}
+else if(isOwner()&&!S.updatedAt&&GH.owner&&GH.repo){pullFromGitHub()}
+</script>
+</body>
+</html>
