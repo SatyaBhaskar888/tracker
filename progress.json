@@ -1,0 +1,18 @@
+{
+ "start": "2026-12-28",
+ "fitEnd": "2027-03-14",
+ "checks": {
+  "study|2026-12-28": {
+   "0": true,
+   "1": true,
+   "3": true
+  }
+ },
+ "measures": {},
+ "customHabits": [],
+ "fitMode": "gym",
+ "dayMode": {},
+ "logs": {},
+ "updatedAt": "2026-12-30T02:44:44.467Z",
+ "publishedAt": "2026-12-30T02:44:49.170Z"
+}
